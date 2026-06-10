@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaMaster — Изучайте языки быстрее</title>
+  <style>
+    :root {
+      --bg: #f8f9fc;
+      --bg2: #ffffff;
+      --bg3: #eef0f7;
+      --text: #0f1117;
+      --text2: #4a5068;
+      --text3: #8892aa;
+      --accent: #5b5ef4;
+      --accent2: #7b7ef8;
+      --accent3: #e8e8ff;
+     --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --card-shadow: 0 4px 24px rgba(91,94,244,0.08);
+      --card-shadow-hover: 0 8px 40px rgba(91,94,244,0.18);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --border: 1px solid #e5e7f0;
+      --transition: all 0.25s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="dark"] {
+      --bg: #0c0d14;
+      --bg2: #13141f;
+      --bg3: #1a1b2e;
+      --text: #f0f1f8;
+      --text2: #a8afc8;
+      --text3: #6b7299;
+      --accent: #7b7ef8;
+      --accent2: #9b9efc;
+      --accent3: #1e1f3a;
+      --card-shadow: 0 4px 24px rgba(0,0,0,0.3);
+      --card-shadow-hover: 0 8px 40px rgba(123,126,248,0.2);
+      --border: 1px solid #1e2038;
+    }
+                                 
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    input, textarea, select { font-family: inherit;}
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+    .page { display: none; min-height: 100vh; }
+    .page.active { display: block; }
+    .navbar {
+      position: sticky; top: 0; z-index: 1000;
+      background: var(--bg2);
+      border-bottom: var(--border);
+      backdrop-filter: blur(12px);
+      padding: 0 5%;
+    }
+    .navbar-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .logo {
+      font-size: 1.4rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .logo span { font-weight: 400; }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a {
+      font-size: 0.9rem; font-weight: 500; color: var(--text2);
+      transition: var(--transition); position: relative; padding-bottom: 4px;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: 0; left: 0;
+      width: 0; height: 2px; background: var(--accent);
+      transition: var(--transition); border-radius: 2px;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .theme-toggle {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--bg3); border: var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; transition: var(--transition);
+    }
+    .theme-toggle:hover { background: var(--accent3); transform: rotate(20deg); }
+    .nav-burger {
+      display: none; flex-direction: column; gap: 5px;
+      width: 40px; height: 40px; align-items: center; justify-content: center;
+      border-radius: var(--radius-sm); background: var(--bg3);
+    }
+    .nav-burger span {
+      display: block; width: 22px; height: 2px;
+      background: var(--text); border-radius: 2px; transition: var(--transition);
+    }
+    .mobile-menu {
+      display: none; position: fixed; top: 68px; left: 0; right: 0;
+      background: var(--bg2); border-bottom: var(--border);
+      padding: 20px 5%; z-index: 999; flex-direction: column; gap: 16px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-size: 1rem; font-weight: 500; color: var(--text2); padding: 8px 0; border-bottom: var(--border); }
+    .mobile-menu a:last-child { border-bottom: none; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 24px; border-radius: var(--radius-sm);
+      font-size: 0.9rem; font-weight: 600; transition: var(--transition);
+      letter-spacing: 0.01em;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      color: #fff; box-shadow: 0 4px 16px rgba(91,94,244,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(91,94,244,0.4); }
+    .btn-outline {
+      background: transparent; color: var(--accent);
+      border: 2px solid var(--accent);
+    }
+    .btn-outline:hover { background: var(--accent3); transform: translateY(-2px); }
+    .btn-ghost { color: var(--text2); }
+    .btn-ghost:hover { color: var(--accent); background: var(--accent3); }
+    .btn-sm { padding: 8px 16px; font-size: 0.82rem; }
+    .btn-lg { padding: 16px 36px; font-size: 1rem; border-radius: 12px; }
+    section { padding: 80px 5%; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .section-badge {
+      display: inline-block;
+      background: var(--accent3); color: var(--accent);
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+      padding: 6px 14px; border-radius: 20px; margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800; line-height: 1.2;
+      letter-spacing: -0.5px; margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 1.05rem; color: var(--text2);
+      max-width: 580px; line-height: 1.7;
+    }
+    .text-center { text-align: center; }
+    .text-center .section-sub { margin: 0 auto; }
+    .highlight { color: var(--accent); }
+    .hero {
+      min-height: calc(100vh - 68px);
+      display: flex; align-items: center;
+      background: var(--bg2);
+      padding: 60px 5%;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -200px; right: -200px;
+      width: 700px; height: 700px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(91,94,244,0.12), transparent 70%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: ''; position: absolute; bottom: -200px; left: -100px;
+      width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(167,139,250,0.10), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent3); color: var(--accent);
+      font-size: 0.82rem; font-weight: 600; padding: 6px 14px; border-radius: 20px;
+      margin-bottom: 20px; border: 1px solid rgba(91,94,244,0.2);
+    }
+    .hero-badge span { width: 8px; height: 8px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.3)} }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 900; line-height: 1.1;
+      letter-spacing: -1px; margin-bottom: 20px;
+    }
+    .hero h1 .gradient {
+      background: linear-gradient(135deg, var(--accent) 0%, #a78bfa 50%, #ec4899 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-desc { font-size: 1.1rem; color: var(--text2); margin-bottom: 36px; line-height: 1.7; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-stats {
+      display: flex; gap: 32px; margin-top: 48px; padding-top: 32px;
+      border-top: var(--border);
+    }
+    .hero-stat strong { display: block; font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+    .hero-stat span { font-size: 0.82rem; color: var(--text3); font-weight: 500; }
+    .hero-visual {
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .hero-card {
+      background: var(--bg); border: var(--border);
+      border-radius: var(--radius); padding: 20px;
+      box-shadow: var(--card-shadow);
+      animation: float 4s ease-in-out infinite;
+    }
+    .hero-card:nth-child(2) { animation-delay: 1s; margin-left: 40px; }
+    .hero-card:nth-child(3) { animation-delay: 2s; margin-left: 20px; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    .hero-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .hero-card-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .hero-card-title { font-weight: 700; font-size: 0.95rem; }
+    .hero-card-sub { font-size: 0.78rem; color: var(--text3); }
+    .progress-bar { height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), #a78bfa); transition: width 1s ease; }
+    .word-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .word-chip {
+      padding: 4px 12px; border-radius: 20px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .word-chip.correct { background: rgba(34,197,94,0.15); color: var(--success); }
+    .word-chip.learning { background: var(--accent3); color: var(--accent); }
+    .word-chip.new { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .languages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px; margin-top: 48px;
+    }
+    .lang-card {
+      background: var(--bg2); border: var(--border);
+      border-radius: var(--radius); padding: 28px;
+      box-shadow: var(--card-shadow); cursor: pointer;
+      transition: var(--transition); position: relative; overflow: hidden;
+    }
+    .lang-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      opacity: 0; transition: var(--transition);
+    }
+    .lang-card:hover { transform: translateY(-6px); box-shadow: var(--card-shadow-hover); }
+    .lang-card:hover::before { opacity: 1; }
+    .lang-card[data-lang="en"]::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+    .lang-card[data-lang="ja"]::before { background: linear-gradient(90deg, #ef4444, #f87171); }
+    .lang-card[data-lang="ko"]::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+    .lang-card[data-lang="ar"]::before { background: linear-gradient(90deg, #10b981, #34d399); }
+    .lang-card[data-lang="tr"]::before { background: linear-gradient(90deg, #ef4444, #f59e0b); }
+    .lang-card[data-lang="de"]::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .lang-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+    .lang-flag { font-size: 3rem; line-height: 1; }
+    .lang-difficulty {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 20px;
+    }
+    .diff-beginner { background: rgba(34,197,94,0.12); color: var(--success); }
+    .diff-medium { background: rgba(245,158,11,0.12); color: var(--warning); }
+    .diff-hard { background: rgba(239,68,68,0.12); color: var(--danger); }
+    .lang-name { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; }
+    .lang-native { font-size: 0.9rem; color: var(--text3); margin-bottom: 14px; }
+    .lang-desc { font-size: 0.88rem; color: var(--text2); line-height: 1.6; margin-bottom: 20px; }
+    .lang-meta { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .lang-meta-item { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text3); }
+    .lang-levels { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+    .level-tag {
+      padding: 3px 10px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700;
+      background: var(--bg3); color: var(--text3); border: var(--border);
+      transition: var(--transition);
+    }
+    .level-tag.active { background: var(--accent3); color: var(--accent); border-color: var(--accent); }
+   
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px; margin-top: 48px;
+    }
+    .feature-card {
+      background: var(--bg2); border: var(--border);
+      border-radius: var(--radius); padding: 28px;
+      box-shadow: var(--card-shadow); transition: var(--transition);
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow-hover); }
+    .feature-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 20px;
+      background: var(--accent3);
+    }
+    .feature-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+    .feature-desc { font-size: 0.88rem; color: var(--text2); line-height: 1.7; }
+   
+    .reviews-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px; margin-top: 48px;
+    }
+    .review-card {
+      background: var(--bg2); border: var(--border);
+      border-radius: var(--radius); padding: 28px;
+      box-shadow: var(--card-shadow); transition: var(--transition);
+      position: relative;
+    }
+    .review-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow-hover); }
+    .review-quote {
+      font-size: 3rem; line-height: 1;
+      color: var(--accent); opacity: 0.3;
+      position: absolute; top: 16px; right: 20px;
+      font-family: Georgia, serif;
+    }
+    .review-stars { display: flex; gap: 4px; margin-bottom: 14px; color: var(--warning); }
+    .review-text { font-size: 0.9rem; color: var(--text2); line-height: 1.7; margin-bottom: 20px; font-style: italic; }
+    .review-author { display: flex; align-items: center; gap: 12px; }
+    .review-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; font-weight: 700; color: #fff;
+      flex-shrink: 0;
+    }
+    .review-name { font-weight: 700; font-size: 0.9rem; }
+    .review-meta { font-size: 0.78rem; color: var(--text3); }
+ 
+    .faq-list { max-width: 800px; margin: 48px auto 0; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: var(--bg2); border: var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+    .faq-question {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px; font-size: 0.95rem; font-weight: 600;
+      text-align: left; transition: var(--transition); color: var(--text);
+    }
+    .faq-question:hover { color: var(--accent); }
+    .faq-question span { font-size: 1.3rem; transition: var(--transition); color: var(--text3); }
+    .faq-question.open span { transform: rotate(45deg); color: var(--accent); }
+    .faq-answer {
+      max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.2s;
+      padding: 0 24px; font-size: 0.88rem; color: var(--text2); line-height: 1.7;
+    }
+    .faq-answer.open { max-height: 300px; padding-bottom: 20px; }
+ 
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px; margin-top: 48px; align-items: start;
+    }
+    .pricing-card {
+      background: var(--bg2); border: var(--border);
+      border-radius: var(--radius); padding: 32px;
+      box-shadow: var(--card-shadow); transition: var(--transition);
+      position: relative;
+    }
+    .pricing-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow-hover); }
+    .pricing-card.featured {
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      border-color: transparent; color: #fff;
+    }
+    .pricing-card.featured .pricing-price,
+    .pricing-card.featured .pricing-period,
+    .pricing-card.featured .pricing-name { color: #fff; }
+    .pricing-card.featured .pricing-feature { color: rgba(255,255,255,0.85); }
+    .pricing-card.featured .pricing-feature::before { color: rgba(255,255,255,0.6); }
+    .pricing-badge {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      background: var(--warning); color: #fff;
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      padding: 4px 14px; border-radius: 20px;
+    }
+    .pricing-name { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-bottom: 16px; }
+    .pricing-price { font-size: 2.8rem; font-weight: 900; letter-spacing: -1px; color: var(--text); }
+    .pricing-period { font-size: 0.85rem; color: var(--text3); margin-bottom: 24px; }
+    .pricing-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+    .pricing-feature { font-size: 0.88rem; color: var(--text2); display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
+    .pricing-feature::before { content: '✓'; font-weight: 700; color: var(--success); flex-shrink: 0; }
+    .pricing-feature.no::before { content: '✕'; color: var(--text3); }
+    .pricing-feature.no { opacity: 0.6; }
+    .pricing-card.featured .btn-primary { background: rgba(255,255,255,0.2); box-shadow: none; }
+    .pricing-card.featured .btn-primary:hover { background: rgba(255,255,255,0.3); }
+   
+    .lang-hero {
+      padding: 60px 5%;
+      background: var(--bg2);
+      border-bottom: var(--border);
+    }
+    .lang-hero-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center;
+    }
+    .lang-hero-flag { font-size: 5rem; }
+    .lang-hero-title { font-size: 2.4rem; font-weight: 900; margin-bottom: 8px; }
+    .lang-hero-sub { font-size: 1rem; color: var(--text2); margin-bottom: 20px; }
+    .lang-hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lang-tag {
+      padding: 5px 14px; border-radius: 20px;
+      background: var(--bg3); color: var(--text2);
+      font-size: 0.8rem; font-weight: 600; border: var(--border);
+    }
+    .levels-track {
+      display: flex; gap: 12px; flex-wrap: wrap; margin-top: 40px; margin-bottom: 40px;
+    }
+    .level-block {
+      flex: 1; min-width: 120px;
+      background: var(--bg2); border: var(--border);
+      border-radius: var(--radius-sm); padding: 16px 20px;
+      text-align: center; cursor: pointer; transition: var(--transition);
+    }
+    .level-block:hover, .level-block.active { background: var(--accent3); border-color: var(--accent); }
+    .level-block-name { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+    .level-block-desc { font-size: 0.75rem; color: var(--text3); margin-top: 4px; }
+    .lessons-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px; margin-top: 24px;
+    }
+    .lesson-card {
+      background: var(--bg2); border: var(--border);
+      border-radius: var(--radius-sm); padding: 20px;
+      display: flex; gap: 14px; align-items: flex-start;
+      transition: var(--transition); cursor: pointer;
+    }
+    .lesson-card:hover { transform: translateX(4px); border-color: var(--accent); }
+    .lesson-num {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--accent3); color: var(--accent);
+      font-size: 0.85rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .lesson-num.done { background: rgba(34,197,94,0.12); color: var(--success); }
+    .lesson-num.locked { background: var(--bg3); color: var(--text3); }
+    .lesson-title { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; }
+    .lesson-meta { font-size: 0.78rem; color: var(--text3); }
+    .progress-section { margin-top: 40px; }
+    .progress-item { margin-bottom: 20px; }
+    .progress-label { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.88rem; font-weight: 600; }
+    .progress-track { height: 10px; background: var(--bg3); border-radius: 5px; overflow: hidden; }
+    .progress-fill-anim {
+      height: 100%; border-radius: 5px;
+      background: linear-gradient(90deg, var(--accent), #a78bfa);
+      transition: width 1.2s ease;
+    }
+  
+    .auth-container {
+      max-width: 480px; margin: 80px auto; padding: 0 20px;
+    }
+    .auth-card {
+      background: var(--bg2); border: var(--border);
+      border-radius: var(--radius); padding: 40px;
+      box-shadow: var(--card-shadow);
+    }
+    .auth-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
+    .auth-sub { font-size: 0.9rem; color: var(--text2); margin-bottom: 32px; }
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: var(--text2); }
+    .form-input {
+      width: 100%; padding: 12px 16px;
+      background: var(--bg); border: var(--border);
+      border-radius: var(--radius-sm); color: var(--text);
+      font-size: 0.9rem; transition: var(--transition);
+    }
+    .form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent3); }
+    .form-select { appearance: none; }
+    .auth-switch { text-align: center; margin-top: 20px; font-size: 0.85rem; color: var(--text3); }
+    .auth-switch a { color: var(--accent); font-weight: 600; }
+    .dashboard-grid {
+      display: grid; grid-template-columns: 280px 1fr;
+      gap: 24px; margin-top: 24px;
+    }
+    .dash-sidebar {
+      background: var(--bg2); border: var(--border);
+      border-radius: var(--radius); padding: 24px;
+      height: fit-content; position: sticky; top: 88px;
+    }
+    .dash-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      color: #fff; font-size: 1.8rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .dash-name { font-weight: 800; font-size: 1.05rem; text-align: center; }
+    .dash-email { font-size: 0.8rem; color: var(--text3); text-align: center; margin-bottom: 20px; }
+    .dash-plan {
+      text-align: center; margin-bottom: 24px;
+      padding: 8px; background: var(--accent3); border-radius: var(--radius-sm);
+      font-size: 0.8rem; font-weight: 700; color: var(--accent);
+    }
+    .dash-nav { display: flex; flex-direction: column; gap: 4px; }
+    .dash-nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      font-size: 0.88rem; font-weight: 500; color: var(--text2);
+      cursor: pointer; transition: var(--transition);
+    }
+    .dash-nav-item:hover, .dash-nav-item.active { background: var(--accent3); color: var(--accent); }
+    .dash-main { display: flex; flex-direction: column; gap: 24px; }
+    .dash-card {
+      background: var(--bg2); border: var(--border);
+      border-radius: var(--radius); padding: 28px;
+      box-shadow: var(--card-shadow);
+    }
+    .dash-card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; }
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .stat-mini {
+      background: var(--bg3); border-radius: var(--radius-sm);
+      padding: 16px; text-align: center;
+    }
+    .stat-mini strong { display: block; font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+    .stat-mini span { font-size: 0.75rem; color: var(--text3); }
+    .achievement-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .achievement {
+      background: var(--bg3); border-radius: var(--radius-sm);
+      padding: 16px; text-align: center;
+      border: var(--border); transition: var(--transition);
+    }
+    .achievement:hover { border-color: var(--accent); }
+    .achievement.unlocked { background: var(--accent3); border-color: var(--accent); }
+    .achievement-icon { font-size: 2rem; margin-bottom: 8px; }
+    .achievement-name { font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; }
+    .achievement-desc { font-size: 0.7rem; color: var(--text3); }
+    .cert-list { display: flex; flex-direction: column; gap: 12px; }
+    .cert-item {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px; background: var(--bg3); border-radius: var(--radius-sm);
+      border: var(--border); transition: var(--transition);
+    }
+    .cert-item:hover { border-color: var(--accent); }
+    .cert-icon { font-size: 2rem; }
+    .cert-name { font-weight: 700; font-size: 0.9rem; }
+    .cert-meta { font-size: 0.78rem; color: var(--text3); }
+    .cert-actions { margin-left: auto; }
+  
+    footer {
+      background: var(--bg2);
+      border-top: var(--border);
+      padding: 60px 5% 32px;
+    }
+    .footer-grid {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px; margin-bottom: 48px;
+    }
+    .footer-brand .logo { font-size: 1.2rem; margin-bottom: 12px; display: inline-block; }
+    .footer-brand p { font-size: 0.88rem; color: var(--text3); line-height: 1.7; margin-bottom: 20px; }
+    .social-links { display: flex; gap: 10px; }
+    .social-link {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--bg3); border: var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; transition: var(--transition);
+      color: var(--text3);
+    }
+    .social-link:hover { background: var(--accent); color: #fff; border-color: var(--accent); transform: translateY(-2px); }
+    .footer-col h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 16px; }
+    .footer-links { display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { font-size: 0.85rem; color: var(--text3); transition: var(--transition); }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-bottom {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 24px; border-top: var(--border);
+      font-size: 0.82rem; color: var(--text3); flex-wrap: wrap; gap: 12px;
+    }
+  
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+    .toast {
+      background: var(--bg2); border: var(--border);
+      border-radius: var(--radius-sm); padding: 14px 20px;
+      box-shadow: var(--card-shadow-hover);
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.88rem; font-weight: 500;
+      animation: slideIn 0.3s ease, fadeOut 0.3s 2.7s ease forwards;
+      max-width: 340px;
+    }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; pointer-events: none; } }
+    .toast-icon { font-size: 1.2rem; }
+   
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--bg2); border-radius: var(--radius);
+      padding: 36px; max-width: 500px; width: 100%;
+      border: var(--border); box-shadow: 0 24px 80px rgba(0,0,0,0.2);
+      transform: scale(0.95); transition: transform 0.2s;
+    }
+    .modal-overlay.open .modal { transform: scale(1); }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+    .modal-title { font-size: 1.3rem; font-weight: 800; }
+    .modal-close { font-size: 1.4rem; color: var(--text3); transition: var(--transition); line-height: 1; }
+    .modal-close:hover { color: var(--danger); }
+ 
+    .cta-section {
+      padding: 80px 5%;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6, #ec4899);
+      text-align: center; color: #fff;
+    }
+    .cta-section .section-title, .cta-section .section-sub { color: rgba(255,255,255,0.9); }
+    .cta-section .btn-outline { border-color: rgba(255,255,255,0.5); color: #fff; }
+    .cta-section .btn-outline:hover { background: rgba(255,255,255,0.15); }
+
+    @media (max-width: 1024px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .dash-sidebar { position: static; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-burger { display: flex; }
+      section { padding: 56px 5%; }
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .hero-stats { gap: 20px; flex-wrap: wrap; }
+      .languages-grid { grid-template-columns: 1fr; }
+      .reviews-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .lang-hero-inner { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .levels-track { flex-direction: row; overflow-x: auto; flex-wrap: nowrap; }
+      .level-block { min-width: 100px; }
+    }
+    @media (max-width: 480px) {
+      .hero-actions { flex-direction: column; }
+      .hero-actions .btn { width: 100%; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    .tag {
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .separator { height: 1px; background: var(--border); margin: 0; }
+    .mt-40 { margin-top: 40px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+  <div class="navbar-inner">
+    <div class="logo" onclick="showPage('home')" style="cursor:pointer">
+      Lingua<span>Master</span>
+    </div>
+    <div class="nav-links">
+      <a onclick="showPage('home')">Главная</a>
+      <a onclick="showPage('languages')">Языки</a>
+      <a onclick="showPage('pricing')">Тарифы</a>
+      <a onclick="showPage('dashboard')">Кабинет</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Сменить тему">🌙</button>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('auth')">Войти</button>
+      <button class="btn btn-primary btn-sm" onclick="showPage('auth')">Начать</button>
+      <button class="nav-burger" onclick="toggleMenu()" id="burger">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a onclick="showPage('home');toggleMenu()">🏠 Главная</a>
+  <a onclick="showPage('languages');toggleMenu()">🌍 Языки</a>
+  <a onclick="showPage('pricing');toggleMenu()">💎 Тарифы</a>
+  <a onclick="showPage('dashboard');toggleMenu()">👤 Кабинет</a>
+  <a onclick="showPage('auth');toggleMenu()">🚀 Начать бесплатно</a>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="modal-overlay" id="lessonModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Урок</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="page active" id="page-home">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-badge"><span></span> 50,000+ учеников уже обучаются</div>
+        <h1>Изучайте языки <span class="gradient">быстрее и эффективнее</span></h1>
+        <p class="hero-desc">LinguaMaster — современная платформа для изучения иностранных языков. Интерактивные уроки, персональные планы и живые сертификаты.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" onclick="showPage('auth')">🚀 Начать обучение</button>
+          <button class="btn btn-outline btn-lg" onclick="showPage('pricing')">💎 Выбрать тариф</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>6</strong><span>Языков</span></div>
+          <div class="hero-stat"><strong>500+</strong><span>Уроков</span></div>
+          <div class="hero-stat"><strong>50k+</strong><span>Учеников</span></div>
+          <div class="hero-stat"><strong>4.9★</strong><span>Рейтинг</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card">
+          <div class="hero-card-header">
+            <div class="hero-card-icon" style="background:rgba(59,130,246,0.15)">🇬🇧</div>
+            <div>
+              <div class="hero-card-title">Английский — A2</div>
+              <div class="hero-card-sub">Урок 14: Present Simple</div>
+            </div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:68%"></div></div>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:6px">68% завершено</div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-header">
+            <div class="hero-card-icon" style="background:rgba(239,68,68,0.15)">🇯🇵</div>
+            <div>
+              <div class="hero-card-title">Новые слова сегодня</div>
+              <div class="hero-card-sub">Японский — Хирагана</div>
+            </div>
+          </div>
+          <div class="word-chips">
+            <span class="word-chip correct">ありがとう</span>
+            <span class="word-chip learning">こんにちは</span>
+            <span class="word-chip new">さようなら</span>
+            <span class="word-chip correct">はい</span>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-header">
+            <div class="hero-card-icon" style="background:rgba(34,197,94,0.15)">🏆</div>
+            <div>
+              <div class="hero-card-title">Достижение получено!</div>
+              <div class="hero-card-sub">7-дневная серия занятий</div>
+            </div>
+          </div>
+          <div style="font-size:0.82rem;color:var(--text3)">+50 XP начислено</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:var(--bg)">
+    <div class="container">
+      <div class="text-center">
+        <div class="section-badge">Преимущества</div>
+        <h2 class="section-title">Почему выбирают <span class="highlight">LinguaMaster</span>?</h2>
+        <p class="section-sub">Мы объединили лучшие методики изучения языков с современными технологиями.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🧠</div>
+          <div class="feature-title">Адаптивное обучение</div>
+          <p class="feature-desc">Алгоритм подстраивает темп и сложность под вас. Чем больше вы занимаетесь — тем умнее становится ваш план.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <div class="feature-title">Цели и прогресс</div>
+          <p class="feature-desc">Ставьте ежедневные цели, отслеживайте прогресс в реальном времени и получайте награды за достижения.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎧</div>
+          <div class="feature-title">Живое произношение</div>
+          <p class="feature-desc">Аудио от носителей языка, упражнения на произношение и система распознавания речи.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <div class="feature-title">На любом устройстве</div>
+          <p class="feature-desc">Занимайтесь с телефона, планшета или компьютера. Прогресс синхронизируется автоматически.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏆</div>
+          <div class="feature-title">Сертификаты</div>
+          <p class="feature-desc">Получайте официальные сертификаты по завершении уровней. Добавляйте их в LinkedIn и резюме.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">👥</div>
+          <div class="feature-title">Живое сообщество</div>
+          <p class="feature-desc">Общайтесь с другими учениками, участвуйте в турнирах и языковых клубах.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <section style="background:var(--bg2)">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px">
+        <div>
+          <div class="section-badge">Языки</div>
+          <h2 class="section-title">Выберите свой язык</h2>
+          <p class="section-sub">6 языков от начального до продвинутого уровня.</p>
+        </div>
+        <button class="btn btn-outline" onclick="showPage('languages')">Все языки →</button>
+      </div>
+      <div class="languages-grid">
+        <div class="lang-card" data-lang="en" onclick="showLangPage('en')">
+          <div class="lang-card-top">
+            <div class="lang-flag">🇬🇧</div>
+            <span class="lang-difficulty diff-beginner">Популярный</span>
+          </div>
+          <div class="lang-name">Английский</div>
+          <div class="lang-native">English</div>
+          <p class="lang-desc">Самый востребованный язык мира. От делового общения до культуры — откройте двери к безграничным возможностям.</p>
+          <div class="lang-meta">
+            <div class="lang-meta-item">📚 120 уроков</div>
+            <div class="lang-meta-item">⏱ 8–12 мес.</div>
+          </div>
+          <div class="lang-levels">
+            <span class="level-tag active">A1</span>
+            <span class="level-tag active">A2</span>
+            <span class="level-tag active">B1</span>
+            <span class="level-tag">B2</span>
+            <span class="level-tag">C1</span>
+            <span class="level-tag">C2</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%">Начать курс</button>
+        </div>
+        <div class="lang-card" data-lang="ja" onclick="showLangPage('ja')">
+          <div class="lang-card-top">
+            <div class="lang-flag">🇯🇵</div>
+            <span class="lang-difficulty diff-hard">Сложный</span>
+          </div>
+          <div class="lang-name">Японский</div>
+          <div class="lang-native">日本語</div>
+          <p class="lang-desc">Уникальный язык с тремя системами письма. Хирагана, катакана, кандзи — погружайтесь в культуру Японии.</p>
+          <div class="lang-meta">
+            <div class="lang-meta-item">📚 140 уроков</div>
+            <div class="lang-meta-item">⏱ 12–18 мес.</div>
+          </div>
+          <div class="lang-levels">
+            <span class="level-tag active">A1</span>
+            <span class="level-tag active">A2</span>
+            <span class="level-tag">B1</span>
+            <span class="level-tag">B2</span>
+            <span class="level-tag">C1</span>
+            <span class="level-tag">C2</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%">Начать курс</button>
+        </div>
+        <div class="lang-card" data-lang="ko" onclick="showLangPage('ko')">
+          <div class="lang-card-top">
+            <div class="lang-flag">🇰🇷</div>
+            <span class="lang-difficulty diff-medium">Средний</span>
+          </div>
+          <div class="lang-name">Корейский</div>
+          <div class="lang-native">한국어</div>
+          <p class="lang-desc">Язык K-pop и дорам. Алфавит хангыль можно освоить за неделю — это один из самых логичных алфавитов в мире.</p>
+          <div class="lang-meta">
+            <div class="lang-meta-item">📚 110 уроков</div>
+            <div class="lang-meta-item">⏱ 10–14 мес.</div>
+          </div>
+          <div class="lang-levels">
+            <span class="level-tag active">A1</span>
+            <span class="level-tag active">A2</span>
+            <span class="level-tag">B1</span>
+            <span class="level-tag">B2</span>
+            <span class="level-tag">C1</span>
+            <span class="level-tag">C2</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%">Начать курс</button>
+        </div>
+        <div class="lang-card" data-lang="ar" onclick="showLangPage('ar')">
+          <div class="lang-card-top">
+            <div class="lang-flag">🇸🇦</div>
+            <span class="lang-difficulty diff-hard">Сложный</span>
+          </div>
+          <div class="lang-name">Арабский</div>
+          <div class="lang-native">العربية</div>
+          <p class="lang-desc">420 миллионов носителей. Красивейшая каллиграфия и богатейшая литература. Язык религии, нефти и поэзии.</p>
+          <div class="lang-meta">
+            <div class="lang-meta-item">📚 130 уроков</div>
+            <div class="lang-meta-item">⏱ 14–20 мес.</div>
+          </div>
+          <div class="lang-levels">
+            <span class="level-tag active">A1</span>
+            <span class="level-tag">A2</span>
+            <span class="level-tag">B1</span>
+            <span class="level-tag">B2</span>
+            <span class="level-tag">C1</span>
+            <span class="level-tag">C2</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%">Начать курс</button>
+        </div>
+        <div class="lang-card" data-lang="tr" onclick="showLangPage('tr')">
+          <div class="lang-card-top">
+            <div class="lang-flag">🇹🇷</div>
+            <span class="lang-difficulty diff-medium">Средний</span>
+          </div>
+          <div class="lang-name">Турецкий</div>
+          <div class="lang-native">Türkçe</div>
+          <p class="lang-desc">Агглютинативный язык с правильной грамматикой. Ключ к Турции, Азербайджану и тюркским культурам.</p>
+          <div class="lang-meta">
+            <div class="lang-meta-item">📚 100 уроков</div>
+            <div class="lang-meta-item">⏱ 10–12 мес.</div>
+          </div>
+          <div class="lang-levels">
+            <span class="level-tag active">A1</span>
+            <span class="level-tag active">A2</span>
+            <span class="level-tag">B1</span>
+            <span class="level-tag">B2</span>
+            <span class="level-tag">C1</span>
+            <span class="level-tag">C2</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%">Начать курс</button>
+        </div>
+        <div class="lang-card" data-lang="de" onclick="showLangPage('de')">
+          <div class="lang-card-top">
+            <div class="lang-flag">🇩🇪</div>
+            <span class="lang-difficulty diff-medium">Средний</span>
+          </div>
+          <div class="lang-name">Немецкий</div>
+          <div class="lang-native">Deutsch</div>
+          <p class="lang-desc">Язык Гёте, Баха и BMW. Немецкий открывает двери в Германию, Австрию и Швейцарию — страны с сильнейшей экономикой.</p>
+          <div class="lang-meta">
+            <div class="lang-meta-item">📚 115 уроков</div>
+            <div class="lang-meta-item">⏱ 9–12 мес.</div>
+          </div>
+          <div class="lang-levels">
+            <span class="level-tag active">A1</span>
+            <span class="level-tag active">A2</span>
+            <span class="level-tag">B1</span>
+            <span class="level-tag">B2</span>
+            <span class="level-tag">C1</span>
+            <span class="level-tag">C2</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%">Начать курс</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <section style="background:var(--bg)">
+    <div class="container">
+      <div class="text-center">
+        <div class="section-badge">Отзывы</div>
+        <h2 class="section-title">Что говорят наши ученики</h2>
+        <p class="section-sub">Тысячи людей уже изменили свою жизнь с LinguaMaster.</p>
+      </div>
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="review-quote">"</div>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">«За 4 месяца дошла до B1 по английскому. Алгоритм реально подстраивается под тебя, никакой воды — только полезный материал.»</p>
+          <div class="review-author">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#f43f5e,#ec4899)">А</div>
+            <div>
+              <div class="review-name">Алина Морозова</div>
+              <div class="review-meta">Дизайнер · Москва</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-quote">"</div>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">«Учу японский уже год. Хирагану выучил за 5 дней! Карточки с интервальным повторением работают лучше любого репетитора.»</p>
+          <div class="review-author">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#3b82f6,#6366f1)">Д</div>
+            <div>
+              <div class="review-name">Дмитрий Ким</div>
+              <div class="review-meta">Разработчик · Санкт-Петербург</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-quote">"</div>
+          <div class="review-stars">★★★★☆</div>
+          <p class="review-text">«Немецкий давался с трудом, но тут всё структурировано идеально. Сертификат A2 прикрепила к резюме — и сразу получила оффер.»</p>
+          <div class="review-author">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#10b981,#06b6d4)">М</div>
+            <div>
+              <div class="review-name">Мария Соколова</div>
+              <div class="review-meta">Менеджер · Казань</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-quote">"</div>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">«Подписка Premium Plus окупилась за месяц — перешёл в международный отдел. Индивидуальный план — это огонь.»</p>
+          <div class="review-author">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">Р</div>
+            <div>
+              <div class="review-name">Руслан Ахметов</div>
+              <div class="review-meta">Аналитик · Алматы</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-quote">"</div>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">«Корейский за 8 месяцев с нуля до A2. Еду в Сеул и теперь могу реально общаться. Спасибо за удобный мобильный интерфейс.»</p>
+          <div class="review-author">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#8b5cf6,#a78bfa)">К</div>
+            <div>
+              <div class="review-name">Катя Белова</div>
+              <div class="review-meta">Студентка · Новосибирск</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-quote">"</div>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">«Арабский казался невозможным — а тут всё разложено по полочкам. Буквы выучил за 2 недели. Платформа просто шедевр.»</p>
+          <div class="review-author">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)">И</div>
+            <div>
+              <div class="review-name">Иван Петров</div>
+              <div class="review-meta">Предприниматель · Ростов</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <section style="background:var(--bg2)">
+    <div class="container">
+      <div class="text-center">
+        <div class="section-badge">FAQ</div>
+        <h2 class="section-title">Часто задаваемые вопросы</h2>
+      </div>
+      <div class="faq-list" id="faqList">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            С чего начать изучение языка?
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            Зарегистрируйтесь, пройдите небольшой тест на определение уровня — и мы автоматически составим персональный план. Если вы новичок, начните с уровня A1. На изучение ежедневно хватит 15–20 минут.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Чем отличаются тарифы?
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            Бесплатный тариф даёт доступ к базовым урокам A1–A2. Premium открывает все 500+ уроков, неограниченные упражнения, проверку заданий и сертификаты. Premium Plus добавляет персональный план обучения и индивидуальные тесты.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Можно ли изучать несколько языков одновременно?
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            Да! На Premium и Premium Plus вы можете вести одновременно неограниченное количество языков. Прогресс по каждому сохраняется отдельно.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Как работают сертификаты?
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            По завершении каждого уровня (A1–C2) вы проходите итоговый тест. При успешной сдаче система автоматически выдаёт цифровой сертификат с уникальным кодом верификации. Сертификаты доступны для скачивания в PDF.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Есть ли мобильное приложение?
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            Сайт полностью адаптирован для мобильных устройств и работает как PWA (прогрессивное веб-приложение). Мобильные приложения для iOS и Android находятся в разработке и выйдут в 2026 году.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Можно ли отменить подписку?
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            Да, в любое время без штрафов. Подписка действует до конца оплаченного периода, после чего аккаунт переходит на бесплатный тариф с сохранением всего прогресса.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <section class="cta-section">
+    <div class="container">
+      <div class="section-badge" style="background:rgba(255,255,255,0.2);color:#fff">Начните сегодня</div>
+      <h2 class="section-title" style="color:#fff">Ваш первый урок — <br>уже через 2 минуты</h2>
+      <p class="section-sub" style="color:rgba(255,255,255,0.8);margin:0 auto 36px">Бесплатная регистрация, без кредитной карты. Присоединяйтесь к 50 000+ учеников.</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-lg" style="background:#fff;color:var(--accent)" onclick="showPage('auth')">🚀 Начать бесплатно</button>
+        <button class="btn btn-outline btn-lg" onclick="showPage('pricing')">Посмотреть тарифы</button>
+      </div>
+    </div>
+  </section>
+  
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">Lingua<span>Master</span></div>
+        <p>Современная платформа для изучения языков. Учитесь в своём темпе с персональными планами и живыми сертификатами.</p>
+        <div class="social-links">
+          <a class="social-link" title="Telegram">✈</a>
+          <a class="social-link" title="Instagram">◎</a>
+          <a class="social-link" title="YouTube">▶</a>
+          <a class="social-link" title="VK">В</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Языки</h4>
+        <div class="footer-links">
+          <a onclick="showLangPage('en')">🇬🇧 Английский</a>
+          <a onclick="showLangPage('ja')">🇯🇵 Японский</a>
+          <a onclick="showLangPage('ko')">🇰🇷 Корейский</a>
+          <a onclick="showLangPage('ar')">🇸🇦 Арабский</a>
+          <a onclick="showLangPage('tr')">🇹🇷 Турецкий</a>
+          <a onclick="showLangPage('de')">🇩🇪 Немецкий</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Платформа</h4>
+        <div class="footer-links">
+          <a onclick="showPage('home')">О нас</a>
+          <a onclick="showPage('pricing')">Тарифы</a>
+          <a onclick="showPage('dashboard')">Кабинет</a>
+          <a>Блог</a>
+          <a>Карьера</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Контакты</h4>
+        <div class="footer-links">
+          <a>📧 hello@linguamaster.ru</a>
+          <a>📞 +7 (800) 555-35-35</a>
+          <a>📍 Москва, Россия</a>
+          <a>Политика конфиденциальности</a>
+          <a>Условия использования</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 LinguaMaster. Все права защищены.</span>
+      <span>Сделано с ❤️ для любителей языков</span>
+    </div>
+  </footer>
+</div>
+
+<div class="page" id="page-languages">
+  <section style="background:var(--bg2);padding:48px 5%">
+    <div class="container">
+      <div class="section-badge">Каталог</div>
+      <h1 class="section-title">Все языки</h1>
+      <p class="section-sub">Выберите язык и начните своё путешествие прямо сейчас.</p>
+    </div>
+  </section>
+  <section style="padding:40px 5%">
+    <div class="container">
+      <div class="languages-grid">
+        <div class="lang-card" data-lang="en" onclick="showLangPage('en')">
+          <div class="lang-card-top"><div class="lang-flag">🇬🇧</div><span class="lang-difficulty diff-beginner">50k+ учеников</span></div>
+          <div class="lang-name">Английский</div><div class="lang-native">English</div>
+          <p class="lang-desc">Самый востребованный язык мира. Бизнес, IT, наука — английский нужен везде.</p>
+          <div class="lang-meta"><div class="lang-meta-item">📚 120 уроков</div><div class="lang-meta-item">⏱ 8–12 мес.</div><div class="lang-meta-item">👥 50,000 учеников</div></div>
+          <div class="lang-levels"><span class="level-tag active">A1</span><span class="level-tag active">A2</span><span class="level-tag active">B1</span><span class="level-tag">B2</span><span class="level-tag">C1</span><span class="level-tag">C2</span></div>
+          <button class="btn btn-primary" style="width:100%">Начать курс →</button>
+        </div>
+        <div class="lang-card" data-lang="ja" onclick="showLangPage('ja')">
+          <div class="lang-card-top"><div class="lang-flag">🇯🇵</div><span class="lang-difficulty diff-hard">Сложный</span></div>
+          <div class="lang-name">Японский</div><div class="lang-native">日本語</div>
+          <p class="lang-desc">Три алфавита, богатая культура, аниме и манга — японский уникален и прекрасен.</p>
+          <div class="lang-meta"><div class="lang-meta-item">📚 140 уроков</div><div class="lang-meta-item">⏱ 12–18 мес.</div><div class="lang-meta-item">👥 18,000 учеников</div></div>
+          <div class="lang-levels"><span class="level-tag active">A1</span><span class="level-tag active">A2</span><span class="level-tag">B1</span><span class="level-tag">B2</span><span class="level-tag">C1</span><span class="level-tag">C2</span></div>
+          <button class="btn btn-primary" style="width:100%">Начать курс →</button>
+        </div>
+        <div class="lang-card" data-lang="ko" onclick="showLangPage('ko')">
+          <div class="lang-card-top"><div class="lang-flag">🇰🇷</div><span class="lang-difficulty diff-medium">Средний</span></div>
+          <div class="lang-name">Корейский</div><div class="lang-native">한국어</div>
+          <p class="lang-desc">K-pop, K-drama, самсунг и гипноз корейской культуры — изучи язык и наслаждайся без субтитров.</p>
+          <div class="lang-meta"><div class="lang-meta-item">📚 110 уроков</div><div class="lang-meta-item">⏱ 10–14 мес.</div><div class="lang-meta-item">👥 22,000 учеников</div></div>
+          <div class="lang-levels"><span class="level-tag active">A1</span><span class="level-tag active">A2</span><span class="level-tag">B1</span><span class="level-tag">B2</span><span class="level-tag">C1</span><span class="level-tag">C2</span></div>
+          <button class="btn btn-primary" style="width:100%">Начать курс →</button>
+        </div>
+        <div class="lang-card" data-lang="ar" onclick="showLangPage('ar')">
+          <div class="lang-card-top"><div class="lang-flag">🇸🇦</div><span class="lang-difficulty diff-hard">Сложный</span></div>
+          <div class="lang-name">Арабский</div><div class="lang-native">العربية</div>
+          <p class="lang-desc">420 миллионов носителей в 22 странах. Откройте мир арабской культуры и делового Ближнего Востока.</p>
+          <div class="lang-meta"><div class="lang-meta-item">📚 130 уроков</div><div class="lang-meta-item">⏱ 14–20 мес.</div><div class="lang-meta-item">👥 8,000 учеников</div></div>
+          <div class="lang-levels"><span class="level-tag active">A1</span><span class="level-tag">A2</span><span class="level-tag">B1</span><span class="level-tag">B2</span><span class="level-tag">C1</span><span class="level-tag">C2</span></div>
+          <button class="btn btn-primary" style="width:100%">Начать курс →</button>
+        </div>
+        <div class="lang-card" data-lang="tr" onclick="showLangPage('tr')">
+          <div class="lang-card-top"><div class="lang-flag">🇹🇷</div><span class="lang-difficulty diff-medium">Средний</span></div>
+          <div class="lang-name">Турецкий</div><div class="lang-native">Türkçe</div>
+          <p class="lang-desc">Логичная грамматика, красивое звучание и огромный мир тюркских культур.</p>
+          <div class="lang-meta"><div class="lang-meta-item">📚 100 уроков</div><div class="lang-meta-item">⏱ 10–12 мес.</div><div class="lang-meta-item">👥 12,000 учеников</div></div>
+          <div class="lang-levels"><span class="level-tag active">A1</span><span class="level-tag active">A2</span><span class="level-tag">B1</span><span class="level-tag">B2</span><span class="level-tag">C1</span><span class="level-tag">C2</span></div>
+          <button class="btn btn-primary" style="width:100%">Начать курс →</button>
+        </div>
+        <div class="lang-card" data-lang="de" onclick="showLangPage('de')">
+          <div class="lang-card-top"><div class="lang-flag">🇩🇪</div><span class="lang-difficulty diff-medium">Средний</span></div>
+          <div class="lang-name">Немецкий</div><div class="lang-native">Deutsch</div>
+          <p class="lang-desc">Второй по распространённости в ЕС. Откройте путь к немецким компаниям, университетам и культуре.</p>
+          <div class="lang-meta"><div class="lang-meta-item">📚 115 уроков</div><div class="lang-meta-item">⏱ 9–12 мес.</div><div class="lang-meta-item">👥 15,000 учеников</div></div>
+          <div class="lang-levels"><span class="level-tag active">A1</span><span class="level-tag active">A2</span><span class="level-tag">B1</span><span class="level-tag">B2</span><span class="level-tag">C1</span><span class="level-tag">C2</span></div>
+          <button class="btn btn-primary" style="width:100%">Начать курс →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer style="background:var(--bg2);border-top:var(--border);padding:24px 5%;text-align:center;font-size:0.82rem;color:var(--text3)">
+    © 2026 LinguaMaster · <a onclick="showPage('home')" style="color:var(--accent);cursor:pointer">На главную</a>
+  </footer>
+</div>
+
+<div class="page" id="page-langdetail">
+  <div id="langDetailContent"></div>
+</div>
+
+<div class="page" id="page-pricing">
+  <section style="background:var(--bg2);padding:60px 5%">
+    <div class="container text-center">
+      <div class="section-badge">Тарифы</div>
+      <h1 class="section-title">Простые и прозрачные цены</h1>
+      <p class="section-sub">Начните бесплатно. Переходите на Premium когда будете готовы.</p>
+    </div>
+  </section>
+  <section style="padding:40px 5% 80px">
+    <div class="container">
+      <div class="pricing-grid">
+        <!-- FREE -->
+        <div class="pricing-card">
+          <div class="pricing-name">Бесплатный</div>
+          <div class="pricing-price">0$</div>
+          <div class="pricing-period">навсегда бесплатно</div>
+          <ul class="pricing-features">
+            <li class="pricing-feature">Доступ к урокам A1</li>
+            <li class="pricing-feature">До 10 упражнений в день</li>
+            <li class="pricing-feature">Базовый словарь</li>
+            <li class="pricing-feature">1 язык на выбор</li>
+            <li class="pricing-feature no">Все уровни A1–C2</li>
+            <li class="pricing-feature no">Неограниченные упражнения</li>
+            <li class="pricing-feature no">Проверка заданий</li>
+            <li class="pricing-feature no">Сертификаты</li>
+            <li class="pricing-feature no">Персональный план</li>
+          </ul>
+          <button class="btn btn-outline" style="width:100%" onclick="selectPlan('free')">Начать бесплатно</button>
+        </div>
+      
+        <div class="pricing-card featured">
+          <div class="pricing-badge">Популярный</div>
+          <div class="pricing-name">Premium</div>
+          <div class="pricing-price">9.99$</div>
+          <div class="pricing-period">в месяц · отмена в любой момент</div>
+          <ul class="pricing-features">
+            <li class="pricing-feature">Все уровни A1–C2</li>
+            <li class="pricing-feature">500+ уроков по всем языкам</li>
+            <li class="pricing-feature">Неограниченные упражнения</li>
+            <li class="pricing-feature">Проверка письменных заданий</li>
+            <li class="pricing-feature">Официальные сертификаты</li>
+            <li class="pricing-feature">Все 6 языков</li>
+            <li class="pricing-feature">Приоритетная поддержка</li>
+            <li class="pricing-feature no">Персональный план обучения</li>
+            <li class="pricing-feature no">Индивидуальные тесты</li>
+          </ul>
+          <button class="btn btn-primary" style="width:100%" onclick="selectPlan('premium')">Начать Premium</button>
+        </div>
+      
+        <div class="pricing-card">
+          <div class="pricing-name">Premium Plus</div>
+          <div class="pricing-price">19.99$</div>
+          <div class="pricing-period">в месяц · отмена в любой момент</div>
+          <ul class="pricing-features">
+            <li class="pricing-feature">Всё из Premium</li>
+            <li class="pricing-feature">Персональный план обучения</li>
+            <li class="pricing-feature">Индивидуальные тесты</li>
+            <li class="pricing-feature">AI-анализ прогресса</li>
+            <li class="pricing-feature">Живые сессии с куратором</li>
+            <li class="pricing-feature">Расширенная аналитика</li>
+            <li class="pricing-feature">Ранний доступ к новым функциям</li>
+            <li class="pricing-feature">Все 6 языков одновременно</li>
+          </ul>
+          <button class="btn btn-primary" style="width:100%" onclick="selectPlan('premium-plus')">Начать Premium Plus</button>
+        </div>
+      </div>
+     
+      <div style="margin-top:64px">
+        <h2 class="section-title text-center" style="font-size:1.6rem;margin-bottom:32px">Подробное сравнение</h2>
+        <div style="overflow-x:auto;border-radius:var(--radius);border:var(--border)">
+          <table style="width:100%;border-collapse:collapse;background:var(--bg2)">
+            <thead>
+              <tr style="border-bottom:var(--border)">
+                <th style="padding:16px 20px;text-align:left;font-size:0.85rem;color:var(--text3);font-weight:600">Функция</th>
+                <th style="padding:16px 20px;text-align:center;font-size:0.85rem;color:var(--text3);font-weight:600">Бесплатный</th>
+                <th style="padding:16px 20px;text-align:center;font-size:0.85rem;color:var(--accent);font-weight:700;background:var(--accent3)">Premium</th>
+                <th style="padding:16px 20px;text-align:center;font-size:0.85rem;color:var(--text3);font-weight:600">Premium Plus</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer style="background:var(--bg2);border-top:var(--border);padding:24px 5%;text-align:center;font-size:0.82rem;color:var(--text3)">
+    © 2026 LinguaMaster · <a onclick="showPage('home')" style="color:var(--accent);cursor:pointer">На главную</a>
+  </footer>
+</div>
+
+<div class="page" id="page-auth">
+  <div style="min-height:calc(100vh - 68px);display:flex;align-items:center;background:var(--bg)">
+    <div class="auth-container" style="width:100%">
+      <div style="text-align:center;margin-bottom:32px">
+        <div class="logo" style="font-size:1.6rem;display:block">Lingua<span>Master</span></div>
+      </div>
+      <div class="auth-card" id="loginCard">
+        <div class="auth-title">С возвращением! 👋</div>
+        <div class="auth-sub">Войдите, чтобы продолжить обучение</div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" placeholder="your@email.com" id="loginEmail" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Пароль</label>
+          <input class="form-input" type="password" placeholder="••••••••" id="loginPass" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="handleLogin()">Войти</button>
+        <div style="display:flex;align-items:center;gap:12px;margin:20px 0">
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+          <span style="font-size:0.8rem;color:var(--text3)">или</span>
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+        </div>
+        <button class="btn btn-outline" style="width:100%;margin-bottom:8px" onclick="handleDemoLogin()">🔑 Демо-вход</button>
+        <div class="auth-switch">Нет аккаунта? <a onclick="switchAuth('register')" style="cursor:pointer">Зарегистрироваться</a></div>
+      </div>
+      <div class="auth-card" id="registerCard" style="display:none">
+        <div class="auth-title">Начните учиться 🚀</div>
+        <div class="auth-sub">Создайте бесплатный аккаунт</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Имя</label>
+            <input class="form-input" type="text" placeholder="Имя" id="regName" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Фамилия</label>
+            <input class="form-input" type="text" placeholder="Фамилия" id="regSurname" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" placeholder="your@email.com" id="regEmail" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Пароль</label>
+          <input class="form-input" type="password" placeholder="Минимум 8 символов" id="regPass" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Язык для изучения</label>
+          <select class="form-input form-select" id="regLang">
+            <option value="en">🇬🇧 Английский</option>
+            <option value="ja">🇯🇵 Японский</option>
+            <option value="ko">🇰🇷 Корейский</option>
+            <option value="ar">🇸🇦 Арабский</option>
+            <option value="tr">🇹🇷 Турецкий</option>
+            <option value="de">🇩🇪 Немецкий</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="handleRegister()">Создать аккаунт бесплатно</button>
+        <div class="auth-switch">Уже есть аккаунт? <a onclick="switchAuth('login')" style="cursor:pointer">Войти</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-dashboard">
+  <div style="background:var(--bg2);border-bottom:var(--border);padding:20px 5%">
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>
+        <h1 style="font-size:1.4rem;font-weight:800">Личный кабинет</h1>
+        <p style="font-size:0.85rem;color:var(--text3)">Добро пожаловать, <span id="dashUserName">Пользователь</span>!</p>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="handleLogout()">Выйти</button>
+    </div>
+  </div>
+  <section style="padding:32px 5%">
+    <div class="container">
+      <div class="dashboard-grid">
+        <!-- SIDEBAR -->
+        <div class="dash-sidebar">
+          <div class="dash-avatar" id="dashAvatar">У</div>
+          <div class="dash-name" id="dashName">Пользователь</div>
+          <div class="dash-email" id="dashEmail">user@email.com</div>
+          <div class="dash-plan" id="dashPlan">🆓 Бесплатный</div>
+          <div class="dash-nav">
+            <div class="dash-nav-item active" onclick="switchDashTab('overview',this)">📊 Обзор</div>
+            <div class="dash-nav-item" onclick="switchDashTab('courses',this)">📚 Мои курсы</div>
+            <div class="dash-nav-item" onclick="switchDashTab('achievements',this)">🏆 Достижения</div>
+            <div class="dash-nav-item" onclick="switchDashTab('certs',this)">📜 Сертификаты</div>
+            <div class="dash-nav-item" onclick="switchDashTab('settings',this)">⚙️ Настройки</div>
+          </div>
+        </div>
+       
+        <div class="dash-main" id="dashMain">
+          <!-- overview tab -->
+          <div id="tab-overview">
+            <div class="dash-card">
+              <div class="dash-card-title">📊 Статистика</div>
+              <div class="stats-row">
+                <div class="stat-mini"><strong id="stat-days">14</strong><span>Дней подряд</span></div>
+                <div class="stat-mini"><strong id="stat-lessons">47</strong><span>Уроков пройдено</span></div>
+                <div class="stat-mini"><strong id="stat-words">320</strong><span>Слов изучено</span></div>
+                <div class="stat-mini"><strong id="stat-xp">1,240</strong><span>XP набрано</span></div>
+              </div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-title">📈 Прогресс по языкам</div>
+              <div id="dashProgress"></div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-title">📅 Активность за неделю</div>
+              <div style="display:flex;gap:8px;align-items:flex-end;height:80px;margin-top:8px">
+                <div id="weekChart" style="display:flex;gap:8px;align-items:flex-end;width:100%;height:80px"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:6px">
+                <span style="font-size:0.72rem;color:var(--text3)">Пн</span>
+                <span style="font-size:0.72rem;color:var(--text3)">Вт</span>
+                <span style="font-size:0.72rem;color:var(--text3)">Ср</span>
+                <span style="font-size:0.72rem;color:var(--text3)">Чт</span>
+                <span style="font-size:0.72rem;color:var(--text3)">Пт</span>
+                <span style="font-size:0.72rem;color:var(--text3)">Сб</span>
+                <span style="font-size:0.72rem;color:var(--text3)">Вс</span>
+              </div>
+            </div>
+          </div>
+          <!-- courses tab -->
+          <div id="tab-courses" style="display:none">
+            <div class="dash-card">
+              <div class="dash-card-title">📚 Мои курсы</div>
+              <div id="dashCourses"></div>
+            </div>
+          </div>
+          <!-- achievements tab -->
+          <div id="tab-achievements" style="display:none">
+            <div class="dash-card">
+              <div class="dash-card-title">🏆 Достижения</div>
+              <div class="achievement-grid" id="achievementGrid"></div>
+            </div>
+          </div>
+          <!-- certs tab -->
+          <div id="tab-certs" style="display:none">
+            <div class="dash-card">
+              <div class="dash-card-title">📜 Сертификаты</div>
+              <div class="cert-list" id="certList"></div>
+            </div>
+          </div>
+          <!-- settings tab -->
+          <div id="tab-settings" style="display:none">
+            <div class="dash-card">
+              <div class="dash-card-title">⚙️ Настройки аккаунта</div>
+              <div class="form-group">
+                <label class="form-label">Имя</label>
+                <input class="form-input" type="text" id="settingsName" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input class="form-input" type="email" id="settingsEmail" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ежедневная цель (минут)</label>
+                <select class="form-input form-select" id="settingsGoal">
+                  <option>10</option><option selected>20</option><option>30</option><option>60</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="saveSettings()">Сохранить изменения</button>
+            </div>
+            <div class="dash-card" style="margin-top:0">
+              <div class="dash-card-title">💎 Тарифный план</div>
+              <p style="font-size:0.88rem;color:var(--text2);margin-bottom:16px">Текущий план: <strong id="settingsPlan">Бесплатный</strong></p>
+              <button class="btn btn-primary" onclick="showPage('pricing')">Перейти на Premium →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+
+let currentUser = null;
+let currentPage = 'home';
+let isDark = false;
+const langData = {
+  en: {
+    flag: '🇬🇧', name: 'Английский', native: 'English',
+    color: '#3b82f6',
+    desc: 'Английский — язык международного общения, бизнеса, науки и технологий. Более 1.5 миллиарда человек говорят на нём по всему миру. Освойте его с нуля до свободного владения.',
+    duration: '8–12 месяцев', lessons: 120,
+    lessons_data: [
+      { num: '01', title: 'Приветствия и знакомство', meta: '15 мин · A1', status: 'done' },
+      { num: '02', title: 'Числа и алфавит', meta: '20 мин · A1', status: 'done' },
+      { num: '03', title: 'Цвета и формы', meta: '15 мин · A1', status: 'done' },
+      { num: '04', title: 'Глагол To Be', meta: '25 мин · A1', status: 'current' },
+      { num: '05', title: 'Present Simple', meta: '30 мин · A1', status: 'locked' },
+      { num: '06', title: 'Мой день / My Day', meta: '25 мин · A1', status: 'locked' },
+      { num: '07', title: 'Времена Present Continuous', meta: '30 мин · A2', status: 'locked' },
+      { num: '08', title: 'Прошедшее время Past Simple', meta: '35 мин · A2', status: 'locked' },
+    ],
+    progress: { A1: 75, A2: 30, B1: 0, B2: 0, C1: 0, C2: 0 }
+  },
+  ja: {
+    flag: '🇯🇵', name: 'Японский', native: '日本語',
+    color: '#ef4444',
+    desc: 'Японский язык использует три системы письма: хирагана, катакана и кандзи. Это язык высоких технологий, аниме, суши и самураев. Сложный, но невероятно увлекательный.',
+    duration: '12–18 месяцев', lessons: 140,
+    lessons_data: [
+      { num: '01', title: 'Хирагана: あ-お', meta: '20 мин · A1', status: 'done' },
+      { num: '02', title: 'Хирагана: か-こ', meta: '20 мин · A1', status: 'done' },
+      { num: '03', title: 'Приветствия по-японски', meta: '15 мин · A1', status: 'current' },
+      { num: '04', title: 'Катакана: основы', meta: '25 мин · A1', status: 'locked' },
+      { num: '05', title: 'Числа 1–100', meta: '20 мин · A1', status: 'locked' },
+      { num: '06', title: 'Базовые частицы は、が、を', meta: '30 мин · A2', status: 'locked' },
+    ],
+    progress: { A1: 40, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 }
+  },
+  ko: {
+    flag: '🇰🇷', name: 'Корейский', native: '한국어',
+    color: '#8b5cf6',
+    desc: 'Корейский язык — язык Хангыля, K-pop и Ким Чжи Ына. Алфавит хангыль считается одним из самых логичных в мире, и его можно выучить за одну неделю.',
+    duration: '10–14 месяцев', lessons: 110,
+    lessons_data: [
+      { num: '01', title: 'Хангыль: гласные', meta: '20 мин · A1', status: 'done' },
+      { num: '02', title: 'Хангыль: согласные', meta: '25 мин · A1', status: 'current' },
+      { num: '03', title: 'Первые слова: 안녕하세요', meta: '15 мин · A1', status: 'locked' },
+      { num: '04', title: 'Числа: sino-korean', meta: '20 мин · A1', status: 'locked' },
+      { num: '05', title: 'Уровни вежливости', meta: '30 мин · A2', status: 'locked' },
+    ],
+    progress: { A1: 20, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 }
+  },
+  ar: {
+    flag: '🇸🇦', name: 'Арабский', native: 'العربية',
+    color: '#10b981',
+    desc: 'Арабский — официальный язык 22 стран мира, язык Корана и великой цивилизации. Письмо справа налево, красивая каллиграфия и богатейшая поэтическая традиция.',
+    duration: '14–20 месяцев', lessons: 130,
+    lessons_data: [
+      { num: '01', title: 'Арабский алфавит: ا-ج', meta: '25 мин · A1', status: 'done' },
+      { num: '02', title: 'Алфавит: د-ز', meta: '25 мин · A1', status: 'current' },
+      { num: '03', title: 'Гласные знаки (харакат)', meta: '20 мин · A1', status: 'locked' },
+      { num: '04', title: 'Первые слова и приветствия', meta: '20 мин · A1', status: 'locked' },
+    ],
+    progress: { A1: 15, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 }
+  },
+  tr: {
+    flag: '🇹🇷', name: 'Турецкий', native: 'Türkçe',
+    color: '#ef4444',
+    desc: 'Турецкий язык — агглютинативный язык, где новые значения создаются добавлением суффиксов. Регулярная грамматика делает его удобным для изучения. Ключ к тюркскому миру.',
+    duration: '10–12 месяцев', lessons: 100,
+    lessons_data: [
+      { num: '01', title: 'Алфавит и произношение', meta: '20 мин · A1', status: 'done' },
+      { num: '02', title: 'Приветствия: Merhaba!', meta: '15 мин · A1', status: 'current' },
+      { num: '03', title: 'Личные местоимения', meta: '20 мин · A1', status: 'locked' },
+      { num: '04', title: 'Глагол "быть" (olmak)', meta: '25 мин · A1', status: 'locked' },
+      { num: '05', title: 'Числа 1–20', meta: '15 мин · A1', status: 'locked' },
+    ],
+    progress: { A1: 25, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 }
+  },
+  de: {
+    flag: '🇩🇪', name: 'Немецкий', native: 'Deutsch',
+    color: '#f59e0b',
+    desc: 'Немецкий — самый распространённый родной язык в ЕС. Язык Гёте, Канта, Моцарта и BMW. Структурированная грамматика и логичный порядок слов.',
+    duration: '9–12 месяцев', lessons: 115,
+    lessons_data: [
+      { num: '01', title: 'Алфавит и умлауты', meta: '15 мин · A1', status: 'done' },
+      { num: '02', title: 'Приветствия: Hallo!', meta: '15 мин · A1', status: 'done' },
+      { num: '03', title: 'Артикли: der, die, das', meta: '25 мин · A1', status: 'current' },
+      { num: '04', title: 'Числительные 1–100', meta: '20 мин · A1', status: 'locked' },
+      { num: '05', title: 'Глагол sein (быть)', meta: '25 мин · A1', status: 'locked' },
+      { num: '06', title: 'Порядок слов в предложении', meta: '30 мин · A2', status: 'locked' },
+    ],
+    progress: { A1: 35, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 }
+  }
+};
+const levelNames = { A1: 'Начинающий', A2: 'Элементарный', B1: 'Средний', B2: 'Выше среднего', C1: 'Продвинутый', C2: 'Профессиональный' };
+// ===== COMPARISON TABLE DATA =====
+const compData = [
+  ['Уровни', 'A1 только', 'A1–C2', 'A1–C2'],
+  ['Уроков в день', '10', '∞', '∞'],
+  ['Языков', '1', '6', '6'],
+  ['Сертификаты', '✕', '✓', '✓'],
+  ['Проверка заданий', '✕', '✓', '✓'],
+  ['Персональный план', '✕', '✕', '✓'],
+  ['Индивидуальные тесты', '✕', '✕', '✓'],
+  ['AI-анализ', '✕', '✕', '✓'],
+  ['Поддержка', 'Email', 'Приоритет', 'VIP'],
+  ['Цена', '0$', '9.99$/мес', '19.99$/мес'],
+];
+function buildComparisonTable() {
+  const tbody = document.getElementById('comparisonTable');
+  if (!tbody) return;
+  tbody.innerHTML = compData.map((row, i) => `
+    <tr style="border-bottom:var(--border);${i%2===0?'background:var(--bg3)':''}">
+      <td style="padding:14px 20px;font-size:0.88rem;font-weight:600">${row[0]}</td>
+      <td style="padding:14px 20px;text-align:center;font-size:0.85rem;color:var(--text2)">${row[1]}</td>
+      <td style="padding:14px 20px;text-align:center;font-size:0.85rem;font-weight:600;color:var(--accent);background:var(--accent3)">${row[2]}</td>
+      <td style="padding:14px 20px;text-align:center;font-size:0.85rem;color:var(--text2)">${row[3]}</td>
+    </tr>
+  `).join('');
+}
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + pageId);
+  if (target) {
+    target.classList.add('active');
+    currentPage = pageId;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  if (pageId === 'pricing') buildComparisonTable();
+  if (pageId === 'dashboard') {
+    if (!currentUser) { showPage('auth'); return; }
+    buildDashboard();
+  }
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+function showLangPage(langCode) {
+  const lang = langData[langCode];
+  if (!lang) return;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-langdetail');
+  page.classList.add('active');
+  page.innerHTML = buildLangPageHTML(langCode, lang);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => animateProgressBars(), 300);
+}
+function buildLangPageHTML(code, lang) {
+  const lessonsHTML = lang.lessons_data.map(l => `
+    <div class="lesson-card" onclick="openLesson('${l.title}')">
+      <div class="lesson-num ${l.status === 'done' ? 'done' : l.status === 'locked' ? 'locked' : ''}">
+        ${l.status === 'done' ? '✓' : l.status === 'locked' ? '🔒' : l.num}
+      </div>
+      <div>
+        <div class="lesson-title">${l.title}</div>
+        <div class="lesson-meta">${l.meta}</div>
+      </div>
+    </div>
+  `).join('');
+  const progressHTML = Object.entries(lang.progress).map(([level, val]) => `
+    <div class="progress-item">
+      <div class="progress-label">
+        <span>${level} — ${levelNames[level]}</span>
+        <span style="color:var(--accent)">${val}%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill-anim" data-width="${val}" style="width:0%"></div>
+      </div>
+    </div>
+  `).join('');
+  const levelsHTML = Object.keys(lang.progress).map(l => `
+    <div class="level-block ${lang.progress[l] > 0 ? 'active' : ''}">
+      <div class="level-block-name">${l}</div>
+      <div class="level-block-desc">${levelNames[l].split(' ')[0]}</div>
+    </div>
+  `).join('');
+  return `
+    <nav class="navbar" style="position:sticky;top:0;z-index:100">
+      <div class="navbar-inner">
+        <div class="logo" onclick="showPage('home')" style="cursor:pointer">Lingua<span>Master</span></div>
+        <div class="nav-links">
+          <a onclick="showPage('languages')">← Все языки</a>
+          <a onclick="showPage('pricing')">Тарифы</a>
+          <a onclick="showPage('dashboard')">Кабинет</a>
+        </div>
+        <div class="nav-actions">
+          <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+          <button class="btn btn-primary btn-sm" onclick="showPage('auth')">Начать</button>
+        </div>
+      </div>
+    </nav>
+    <div class="lang-hero">
+      <div class="lang-hero-inner">
+        <div>
+          <div style="font-size:0.8rem;color:var(--text3);margin-bottom:8px">
+            <a onclick="showPage('languages')" style="color:var(--accent);cursor:pointer">Языки</a> → ${lang.name}
+          </div>
+          <div class="lang-hero-flag" style="font-size:4rem;margin-bottom:16px">${lang.flag}</div>
+          <h1 class="lang-hero-title">${lang.name} <span style="color:var(--text3);font-weight:400">${lang.native}</span></h1>
+          <p class="lang-hero-sub">${lang.desc}</p>
+          <div class="lang-hero-tags">
+            <span class="lang-tag">📚 ${lang.lessons} уроков</span>
+            <span class="lang-tag">⏱ ${lang.duration}</span>
+            <span class="lang-tag">🎯 A1–C2</span>
+          </div>
+          <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-lg" onclick="showPage('auth')">🚀 Начать бесплатно</button>
+            <button class="btn btn-outline" onclick="showPage('pricing')">Посмотреть тарифы</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section style="padding:48px 5%;background:var(--bg)">
+      <div class="container">
+        <h2 class="section-title" style="font-size:1.5rem">Уровни курса</h2>
+        <div class="levels-track">${levelsHTML}</div>
+        <hr class="separator" style="margin:32px 0">
+        <h2 class="section-title" style="font-size:1.5rem">Примеры уроков</h2>
+        <div class="lessons-grid">${lessonsHTML}</div>
+        <hr class="separator" style="margin:40px 0">
+        <h2 class="section-title" style="font-size:1.5rem">Прогресс по уровням</h2>
+        <div class="progress-section">${progressHTML}</div>
+        <div style="margin-top:40px;padding:28px;background:var(--accent3);border-radius:var(--radius);border:1px solid rgba(91,94,244,0.2);text-align:center">
+          <div style="font-size:1.3rem;font-weight:800;margin-bottom:8px">Готовы начать изучение?</div>
+          <p style="color:var(--text2);margin-bottom:20px">Первые 10 уроков — бесплатно. Без кредитной карты.</p>
+          <button class="btn btn-primary btn-lg" onclick="showPage('auth')">Начать изучение ${lang.name} →</button>
+        </div>
+      </div>
+    </section>
+    <footer style="background:var(--bg2);border-top:var(--border);padding:24px 5%;text-align:center;font-size:0.82rem;color:var(--text3)">
+      © 2026 LinguaMaster · <a onclick="showPage('home')" style="color:var(--accent);cursor:pointer">На главную</a>
+    </footer>
+  `;
+}
+function animateProgressBars() {
+  document.querySelectorAll('.progress-fill-anim').forEach(bar => {
+    const width = bar.dataset.width;
+    bar.style.width = width + '%';
+  });
+}
+// ===== LESSON MODAL =====
+function openLesson(title) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalContent').innerHTML = `
+    <p style="color:var(--text2);font-size:0.9rem;margin-bottom:20px">Интерактивный урок: <strong>${title}</strong></p>
+    <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:20px;margin-bottom:16px">
+      <div style="font-size:0.8rem;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;font-weight:700">Упражнение 1 из 5</div>
+      <div style="font-size:1.1rem;font-weight:700;margin-bottom:16px">Выберите правильный перевод</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${['Вариант A', 'Вариант B', 'Вариант C', 'Вариант D'].map((v, i) => `
+          <button onclick="selectAnswer(this)" style="padding:12px 16px;border-radius:var(--radius-sm);border:var(--border);background:var(--bg);text-align:left;font-size:0.9rem;cursor:pointer;transition:all 0.2s;color:var(--text)">
+            ${v}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" style="flex:1" onclick="closeModal()">Выйти</button>
+      <button class="btn btn-primary" style="flex:2" onclick="nextLessonStep()">Далее →</button>
+    </div>
+  `;
+  document.getElementById('lessonModal').classList.add('open');
+}
+function selectAnswer(btn) {
+  document.querySelectorAll('#modalContent button').forEach(b => {
+    b.style.background = 'var(--bg)';
+    b.style.borderColor = 'var(--border)';
+    b.style.color = 'var(--text)';
+  });
+  btn.style.background = 'var(--accent3)';
+  btn.style.borderColor = 'var(--accent)';
+  btn.style.color = 'var(--accent)';
+}
+function nextLessonStep() {
+  closeModal();
+  showToast('✅ Урок завершён! +20 XP', 'success');
+}
+function closeModal() {
+  document.getElementById('lessonModal').classList.remove('open');
+}
+// ===== THEME =====
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.querySelectorAll('.theme-toggle').forEach(btn => btn.textContent = isDark ? '☀️' : '🌙');
+}
+// ===== MOBILE MENU =====
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+// ===== FAQ =====
+function toggleFaq(btn) {
+  const answer = btn.nextElementSibling;
+  const isOpen = btn.classList.contains('open');
+  // close all
+  document.querySelectorAll('.faq-question').forEach(q => {
+    q.classList.remove('open');
+    q.nextElementSibling.classList.remove('open');
+  });
+  if (!isOpen) {
+    btn.classList.add('open');
+    answer.classList.add('open');
+  }
+}
+// ===== AUTH =====
+function switchAuth(mode) {
+  document.getElementById('loginCard').style.display = mode === 'login' ? 'block' : 'none';
+  document.getElementById('registerCard').style.display = mode === 'register' ? 'block' : 'none';
+}
+function handleLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { showToast('⚠️ Заполните все поля', 'warning'); return; }
+  // Mock login
+  currentUser = { name: email.split('@')[0], email, plan: 'free' };
+  afterAuth();
+}
+function handleDemoLogin() {
+  currentUser = { name: 'Демо Пользователь', email: 'demo@linguamaster.ru', plan: 'premium' };
+  afterAuth();
+}
+function handleRegister() {
+  const name = document.getElementById('regName').value;
+  const email = document.getElementById('regEmail').value;
+  const pass = document.getElementById('regPass').value;
+  if (!name || !email || !pass) { showToast('⚠️ Заполните все поля', 'warning'); return; }
+  if (pass.length < 8) { showToast('⚠️ Пароль должен быть минимум 8 символов', 'warning'); return; }
+  currentUser = { name, email, plan: 'free' };
+  afterAuth();
+}
+function afterAuth() {
+  showToast('🎉 Добро пожаловать, ' + currentUser.name + '!', 'success');
+  showPage('dashboard');
+}
+function handleLogout() {
+  currentUser = null;
+  showToast('👋 До свидания!', 'info');
+  showPage('home');
+}
+// ===== DASHBOARD =====
+function buildDashboard() {
+  if (!currentUser) return;
+  document.getElementById('dashUserName').textContent = currentUser.name;
+  document.getElementById('dashName').textContent = currentUser.name;
+  document.getElementById('dashEmail').textContent = currentUser.email;
+  document.getElementById('dashAvatar').textContent = currentUser.name[0].toUpperCase();
+  const planLabels = { free: '🆓 Бесплатный', premium: '💎 Premium', 'premium-plus': '🚀 Premium Plus' };
+  document.getElementById('dashPlan').textContent = planLabels[currentUser.plan] || '🆓 Бесплатный';
+  document.getElementById('settingsPlan').textContent = planLabels[currentUser.plan] || 'Бесплатный';
+  document.getElementById('settingsName').value = currentUser.name;
+  document.getElementById('settingsEmail').value = currentUser.email;
+  // Progress
+  const progress = document.getElementById('dashProgress');
+  progress.innerHTML = `
+    <div class="progress-item"><div class="progress-label"><span>🇬🇧 Английский — A1</span><span style="color:var(--accent)">68%</span></div>
+    <div class="progress-track"><div class="progress-fill-anim" data-width="68" style="width:0%"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span>🇯🇵 Японский — A1</span><span style="color:var(--accent)">40%</span></div>
+    <div class="progress-track"><div class="progress-fill-anim" data-width="40" style="width:0%"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span>🇩🇪 Немецкий — A1</span><span style="color:var(--accent)">35%</span></div>
+    <div class="progress-track"><div class="progress-fill-anim" data-width="35" style="width:0%"></div></div></div>
+  `;
+  setTimeout(animateProgressBars, 200);
+  // Week chart
+  const vals = [40, 70, 55, 90, 60, 80, 45];
+  const max = Math.max(...vals);
+  document.getElementById('weekChart').innerHTML = vals.map((v, i) => `
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:80px">
+      <div style="width:100%;border-radius:4px 4px 0 0;background:${i===6?'var(--bg3)':'linear-gradient(180deg,var(--accent),#a78bfa)'};height:${(v/max)*70}px;transition:height 1s ease;min-height:4px"></div>
+    </div>
+  `).join('');
+  // Courses
+  document.getElementById('dashCourses').innerHTML = [
+    { flag: '🇬🇧', name: 'Английский', level: 'A1', pct: 68 },
+    { flag: '🇯🇵', name: 'Японский', level: 'A1', pct: 40 },
+    { flag: '🇩🇪', name: 'Немецкий', level: 'A1', pct: 35 },
+  ].map(c => `
+    <div style="display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:var(--border)">
+      <div style="font-size:2rem">${c.flag}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:0.95rem;margin-bottom:4px">${c.name} · ${c.level}</div>
+        <div class="progress-track" style="height:8px"><div style="height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),#a78bfa);width:${c.pct}%"></div></div>
+        <div style="font-size:0.75rem;color:var(--text3);margin-top:4px">${c.pct}% пройдено</div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="showLangPage('${['en','ja','de'][['Английский','Японский','Немецкий'].indexOf(c.name)]}')">Продолжить</button>
+    </div>
+  `).join('');
+  // Achievements
+  const achievements = [
+    { icon: '🔥', name: 'На огне', desc: '7 дней подряд', unlocked: true },
+    { icon: '📚', name: 'Книголюб', desc: '10 уроков', unlocked: true },
+    { icon: '⚡', name: 'Быстрый старт', desc: 'Первый урок', unlocked: true },
+    { icon: '🏆', name: 'Чемпион', desc: 'Первый уровень', unlocked: true },
+    { icon: '🌟', name: 'Звезда', desc: '50 уроков', unlocked: false },
+    { icon: '🎯', name: 'Меткий', desc: '90% верно', unlocked: false },
+    { icon: '🌍', name: 'Полиглот', desc: '3 языка', unlocked: false },
+    { icon: '💎', name: 'Мастер', desc: 'Уровень B1', unlocked: false },
+  ];
+  document.getElementById('achievementGrid').innerHTML = achievements.map(a => `
+    <div class="achievement ${a.unlocked ? 'unlocked' : ''}">
+      <div class="achievement-icon">${a.unlocked ? a.icon : '🔒'}</div>
+      <div class="achievement-name">${a.name}</div>
+      <div class="achievement-desc">${a.desc}</div>
+    </div>
+  `).join('');
+  // Certs
+  document.getElementById('certList').innerHTML = `
+    <div class="cert-item">
+      <div class="cert-icon">📜</div>
+      <div>
+        <div class="cert-name">Английский — A1</div>
+        <div class="cert-meta">Выдан: 15 апреля 2026 · #LM-EN-A1-00421</div>
+      </div>
+      <div class="cert-actions"><button class="btn btn-outline btn-sm" onclick="showToast('📥 Скачивание сертификата...','info')">Скачать</button></div>
+    </div>
+    <div style="padding:24px;text-align:center;color:var(--text3);font-size:0.88rem;background:var(--bg3);border-radius:var(--radius-sm)">
+      Завершите уровень A2 и выше, чтобы получить новые сертификаты
+    </div>
+  `;
+}
+function switchDashTab(tab, el) {
+  ['overview', 'courses', 'achievements', 'certs', 'settings'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = 'none';
+  });
+  document.getElementById('tab-' + tab).style.display = 'block';
+  document.querySelectorAll('.dash-nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'overview') setTimeout(animateProgressBars, 200);
+}
+function saveSettings() {
+  if (currentUser) {
+    currentUser.name = document.getElementById('settingsName').value;
+    currentUser.email = document.getElementById('settingsEmail').value;
+    buildDashboard();
+  }
+  showToast('✅ Настройки сохранены', 'success');
+}
+// ===== PRICING =====
+function selectPlan(plan) {
+  if (!currentUser) {
+    showPage('auth');
+    showToast('🔐 Войдите, чтобы выбрать тариф', 'info');
+    return;
+  }
+  currentUser.plan = plan;
+  const names = { free: 'Бесплатный', premium: 'Premium', 'premium-plus': 'Premium Plus' };
+  showToast('🎉 Тариф ' + names[plan] + ' активирован!', 'success');
+  showPage('dashboard');
+}
+// ===== TOAST =====
+function showToast(msg, type = 'info') {
+  const icons = { success: '✅', warning: '⚠️', info: 'ℹ️', error: '❌' };
+  const colors = { success: 'var(--success)', warning: 'var(--warning)', info: 'var(--accent)', error: 'var(--danger)' };
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.style.borderLeft = '3px solid ' + (colors[type] || colors.info);
+  toast.innerHTML = `<span class="toast-icon">${icons[type]}</span><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3100);
+}
+// ===== CLOSE MODAL ON OVERLAY CLICK =====
+document.getElementById('lessonModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  buildComparisonTable();
+  // Animate hero progress bars on load
+  setTimeout(() => {
+    document.querySelectorAll('.hero .progress-fill').forEach(bar => {
+      const w = bar.style.width;
+      bar.style.width = '0';
+      setTimeout(() => bar.style.transition = 'width 1.5s ease', 10);
+      setTimeout(() => bar.style.width = w, 100);
+    });
+  }, 500);
+});
+</script>
+</body>
+</html>
